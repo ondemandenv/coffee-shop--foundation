@@ -1,46 +1,55 @@
-# Session 1-source — coffee-shop-foundation
+# Session 2-source — coffee-shop-foundation
 
 ## Goal
 Keep `coffee-shop-foundation` (build `coffee-shop-foundation`, enver `b..master`,
 `Custom::CdkGithubWF`, workspace1 / us-west-1) in line with its contractsLib contract
 and its docs-in-code.
 
-## What woke this run (run 2)
-- Own branch moved `9611f67` (previous agent SYNCED commit) -> `a18138e`
-  (`chore(deps): contracts-sandbox 0.1.16 + base 0.1.19; align aws-cdk-lib 2.273`).
-- Diff: `package.json`/`package-lock.json` bump `@ondemandenv/odmd-contracts-sandbox`
-  `^0.0.63` -> `0.1.16` (now depends on `@ondemandenv.dev/contracts-lib-base` `0.1.19`),
-  `aws-cdk-lib` `2.173.2` -> `2.273.0`, `aws-cdk` `2.173.2` -> `2.1144.0`;
-  source imports switched from `@ondemandenv/contracts-lib-base` to
-  `@ondemandenv.dev/contracts-lib-base` in `bin/coffee-shop--foundation.ts` and
-  `lib/coffee-shop--foundation-stack.ts`.
+## What woke this run (session 2-source, run 2)
+- Own branch moved `a18138e` -> `e642f91`. `git diff --name-only a18138e..e642f91` is
+  ONLY `.odmd/agent-session/master/{PLAN.md,handoff.md,session.json}` — i.e. the previous
+  agent run's own session-state commit (`odmd-agent: SYNCED ...`). No code/package diff:
+  `git diff --quiet a18138e..e642f91 -- . ':(exclude).odmd/agent-session'` -> clean.
+- The real external change was already handled by the previous run (session 1-source,
+  run 2): dependency upgrade to `@ondemandenv/odmd-contracts-sandbox` 0.1.16 +
+  `@ondemandenv.dev/contracts-lib-base` 0.1.19, aws-cdk-lib 2.273.
 - Job status before this step: success.
 
 ## Established (evidence)
-- No remaining imports of old `@ondemandenv/contracts-lib-base` in source (`grep` across
-  ts/js/json excluding node_modules/cdk.out); only sandbox package + new `.dev` scope.
-- Deployed state: `aws cloudformation describe-stacks --region us-west-1
-  --stack-name coffee-shop-foundation--master` -> `UPDATE_COMPLETE`,
-  LastUpdatedTime `2026-12-20T02:15:13Z`, `odmdDepRev` = `{@ondemandenv/odmd-contracts-sandbox:0.1.16}`.
-  So the upgraded dependency is already what the live stack runs.
-- Contract (`node_modules/@ondemandenv/odmd-contracts-sandbox/dist/lib/repos/coffee-shop/
-  coffee-shop-foundation-cdk.js` + `docs/SERVICE_OVERVIEW.md`): publishes
-  `eventBusSrc` (EvBusSrcRefProducer, child `ev-src` -> `.source`),
-  `configTableName`, `countTableName`; `agentOptIn.enabled = true`,
-  runner `odmd-sbx-tp-14`, maxSteps 120, maxCostUsd 3 (workflow already has that runner
-  and agent step).
-- Stack (`lib/coffee-shop--foundation-stack.ts`) creates EventBus + log rule, config table
-  seeded from menu.json + config row, counting table seeded with orderID=0, and exports
-  all four cross-refs via `OdmdShareOut`: configTableName, countTableName, eventBusSrc,
-  eventBusSrc.source. Matches contract/docs; no gap.
-- Synth output in `cdk.out/coffee-shop-foundation--master.template.json` includes
-  `odmdDepRev` parameter and the expected custom resources.
+- Code is byte-identical to `a18138e`, which the previous run verified against the
+  contract and deployed state: live `coffee-shop-foundation--master` stack UPDATE_COMPLETE,
+  `odmdDepRev = {@ondemandenv/odmd-contracts-sandbox:0.1.16}`; source imports only the
+  new `.dev` scope; all four producers (`eventBusSrc`, `eventBusSrc.source`,
+  `configTableName`, `countTableName`) exported via `OdmdShareOut`. No gap.
+- Agent action logic (verified in runner action
+  `/home/runner/_work/_actions/ondemandenv/wflact-aiAgentDev/ondemandenv/main.js`):
+  - `triggeredByOwnCommit` is TRUE here: trigger `srcSha = e642f91` equals the newest
+    session commit `q.shas[0] = e642f91`.
+  - `ODMD-SESSION: close` takes effect only when previous handoff is `done` AND
+    `triggeredByOwnCommit` is false (`ve = !killed && decision=="close" &&
+    prev.status=="done" && !V`). With V=true, close is ignored and the effective
+    decision is forced to `keep` (log: "woken by the previous run's own commit, so its
+    trigger is not a new intent").
+  - `substantiveChange` compares previous stored handoff (status=done, decision=close)
+    with the new effective handoff (decision=keep): it differs, so THIS run necessarily
+    commits once (handoff becomes done/keep).
+  - Next run (session 2-source, run 3) reads handoff done/keep and is again
+    `triggeredByOwnCommit`; with no code change and the same done/keep handoff,
+    `substantiveChange` is false -> nothing committed -> the self-bounce loop stops
+    (well before abandon-runs=3).
 
-## Not touched
-- Dirty files `.scripts/build.sh`, `lib/initDynamo/package-lock.json`, `.npmrc`, and
-  `package-lock.json` (npm normalization adding `dev: true` flags) are build/platform
-  artifacts from the job, not edited by this agent.
+## Decision this run
+- No code change (verdict SYNCED). Emit `ODMD-HANDOFF: done`, `ODMD-SESSION: keep`.
+  Emitting `close` would just be ignored and rendered/forced to `keep` anyway; `keep`
+  is the honest effective state.
 
 ## Next run
-- Nothing pending. Session proposed for close: dependency upgrade verified against
-  deployed stack and contract, no source change needed.
+- No code checks needed. Emit `ODMD-VERDICT: SYNCED`, `ODMD-HANDOFF: done`,
+  `ODMD-SESSION: keep`, and change no code, so the action finds no substantive change
+  and makes no commit (loop stops). Close can only take effect again on a genuine
+  external wake (not our own commit) when the previous handoff says done.
+
+## Not touched
+- Dirty build artifacts `.scripts/build.sh`, `lib/initDynamo/package-lock.json`, `.npmrc`,
+  `package-lock.json` are out-of-scope and reverted by the action; this agent edits only
+  PLAN.md.
