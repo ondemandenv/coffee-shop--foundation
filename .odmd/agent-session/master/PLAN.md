@@ -59,6 +59,24 @@ and its docs-in-code.
 - Consumer `coffeeShopOrderManager@b..master` will be re-woken by the restored share
   value; no further producer request needed.
 
+## Run 5 verification (2026-12-20T03:23Z) — DONE, session closed
+- Wake: branch moved `b0a148d` (run 4's PLAN.md commit) -> `3205a55`, a human commit
+  ("chore: restore generated workflow agent step to always() after request-channel
+  test") touching only
+  `.github/workflows/ODMD_coffee-shop-foundation-CdkGithubWFus-west-1-workspace1.yaml`
+  (restores `if: always()`, replaces the request-channel test `if:`). Not our code and
+  CI workflows are not editable by this agent.
+- Stack code unchanged since run 3's fix: `git diff 08e57a9..HEAD -- lib/coffee-shop--foundation-stack.ts package.json`
+  is empty; `lib/coffee-shop--foundation-stack.ts` lines 73-74 still map
+  `eventBusSrc` and `eventBusSrc.source` to `eventBus.eventBusName`.
+- AWS `coffee-shop-foundation--master` (us-west-1): UPDATE_COMPLETE at
+  2026-12-20T03:20:13Z, `buildSrcRev=3205a55d24ac6ab3f1a793360bb23e5e064a02aa`,
+  `odmdDepRev={@ondemandenv/odmd-contracts-sandbox:0.1.16}`. Deployed template
+  `odmdshareoutbmastersharevalues1DF54900` still has `bus-src` and `bus-src/ev-src` =
+  `{"Ref": "coffeeshopeventbusDFC30CE6"}`, and that EventBus is CREATE_COMPLETE
+  physically `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7`.
+- No change needed. Session intent met; this wake was an external (human) commit
+  after a `done` handoff, so `ODMD-SESSION: close` applies.
+
 ## Next run
-- Session intent met; nothing left to do unless a new wake arrives.
-- Emit `ODMD-VERDICT: SYNCED`, `ODMD-HANDOFF: done`, `ODMD-SESSION: keep`.
+- Nothing. Session closed; reopen only if a new share/contract wake requires it.

@@ -1,5 +1,5 @@
 status: done
-session: keep
-reason: run-3 fix is deployed; share `bus-src`/`bus-src/ev-src` references the real EventBridge bus `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7` again.
+session: close
+reason: Human commit 3205a55 only restored the CI workflow's always() condition; foundation stack code unchanged and deployed UPDATE_COMPLETE with correct bus-src share values pointing at the existing EventBus.
 next: nothing
-deploy: 08e57a96c482df3325fbc00fe79d9b649054377d
+deploy: none
