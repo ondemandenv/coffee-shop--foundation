@@ -1,5 +1,5 @@
-status: continue
+status: done
 session: keep
-reason: Restored real EventBridge bus name in `OdmdShareOut` (`eventBusSrc` and `eventBusSrc.source`), replacing the test placeholder `coffeeshopfoundationmissingbus`.
-next: Confirm `coffee-shop-foundation--master` stack deploys the new commit and `/odmd-share/coffee-shop-foundation/b..master/bus-src` (and `bus-src/ev-src`) equals `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7`; if so emit SYNCED/done with no code change.
-deploy: none
+reason: run-3 fix is deployed; share `bus-src`/`bus-src/ev-src` references the real EventBridge bus `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7` again.
+next: nothing
+deploy: 08e57a96c482df3325fbc00fe79d9b649054377d

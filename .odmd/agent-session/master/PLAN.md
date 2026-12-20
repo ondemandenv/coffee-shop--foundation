@@ -39,9 +39,26 @@ and its docs-in-code.
   restoring share `bus-src` and `bus-src/ev-src` to the real bus name. The consumer's
   share change then re-wakes it to redeploy successfully.
 
+## Run 4 verification (2026-12-20T03:03Z) — DONE
+- `git log`: HEAD = `08e57a9` (run 3 fix restoring `eventBus.eventBusName` for
+  `eventBusSrc` and `eventBusSrc.source`); working tree only has build artifacts
+  (`.scripts/build.sh` mode, `package-lock.json`, untracked `.npmrc`), no code changes.
+- `aws cloudformation describe-stacks coffee-shop-foundation--master` (us-west-1):
+  UPDATE_COMPLETE at 2026-12-20T03:03:48Z, `buildSrcRev=08e57a96c482df...`,
+  `odmdDepRev={@ondemandenv/odmd-contracts-sandbox:0.1.16}`.
+- Deployed template (`get-template --template-stage Original`) for
+  `odmdshareoutbmastersharevalues1DF54900` has `bus-src` and `bus-src/ev-src` =
+  `{"Ref": "coffeeshopeventbusDFC30CE6"}`.
+- Stack resource `coffeeshopeventbusDFC30CE6` is CREATE_COMPLETE with physical name
+  `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7`; the earlier 03:00 update
+  successfully ran the share custom resource (UPDATE_COMPLETE 03:01:03Z) against this
+  corrected template.
+- Direct `ssm:GetParameter /odmd-share/...` is denied to this read-only role, but the
+  deployed template + successful custom-resource update are sufficient evidence the
+  share now points to the real, existing bus.
+- Consumer `coffeeShopOrderManager@b..master` will be re-woken by the restored share
+  value; no further producer request needed.
+
 ## Next run
-- Verify the deployed `coffee-shop-foundation--master` stack has `buildSrcRev` at this
-  commit, and `/odmd-share/coffee-shop-foundation/b..master/bus-src` (and
-  `bus-src/ev-src`) equals `coffeeshopfoundationmastercoffeeshopeventbus9830A5F7`.
-- No further code change expected; emit `ODMD-VERDICT: SYNCED`, `ODMD-HANDOFF: done`,
-  `ODMD-SESSION: keep` (close ignored on own-commit wake).
+- Session intent met; nothing left to do unless a new wake arrives.
+- Emit `ODMD-VERDICT: SYNCED`, `ODMD-HANDOFF: done`, `ODMD-SESSION: keep`.
