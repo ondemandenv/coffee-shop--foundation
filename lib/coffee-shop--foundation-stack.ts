@@ -8,7 +8,7 @@ import {AttributeType, BillingMode, Table} from "aws-cdk-lib/aws-dynamodb";
 import {RemovalPolicy} from "aws-cdk-lib";
 import {InitDynamoDb} from "./init-dynamodb";
 import {marshall} from "@aws-sdk/util-dynamodb";
-import {OdmdCrossRefProducer, OdmdEnverCdk, OdmdShareOut} from "@ondemandenv/contracts-lib-base";
+import {OdmdCrossRefProducer, OdmdEnverCdk, OdmdShareOut} from "@ondemandenv.dev/contracts-lib-base";
 import {
     CoffeeShopFoundationEnver,
     OndemandContractsSandbox,
