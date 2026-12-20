@@ -1,5 +1,5 @@
 status: done
-session: close
-reason: Human commit 3205a55 only restored the CI workflow's always() condition; foundation stack code unchanged and deployed UPDATE_COMPLETE with correct bus-src share values pointing at the existing EventBus.
+session: keep
+reason: | Branch move only carried the previous run's own session commit; stack code and contract unchanged, deployed stack UPDATE_COMPLETE with correct bus-src share mapping and all resources healthy.
 next: nothing
-deploy: none
+deploy: de146ed6d5488676fac521a7851ba8751673df3d
