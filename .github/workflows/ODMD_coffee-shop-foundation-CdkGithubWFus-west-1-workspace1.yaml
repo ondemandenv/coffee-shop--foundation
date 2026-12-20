@@ -11,7 +11,7 @@ on:
         description: 'additional message'
 jobs:
   odmd_job:
-    runs-on: ubuntu-latest
+    runs-on: odmd-sbx-tp-14
     permissions:
       contents: write # Assuming other steps need this
       id-token: write # For AWS role assumption
@@ -73,5 +73,23 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ODMD_buildId: coffee-shop-foundation
           ODMD_SECRETS: ${{ secrets['ODMD_SECRETS_ODMD_coffee_shop_foundation_CdkGithubWFus_west_1_workspace1'] }}
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: always()
+        with:
+          role-to-assume: 'arn:aws:iam::590184130740:role/coffee-shop-foundation/coffee-shop-foundation-us-west-1590184130740-bdRoRole'
+          aws-region: us-west-1
+
+      - uses: ondemandenv/wflact-aiAgentDev@ondemandenv
+        if: always()
+        with:
+          allow-push: 'true'
+          job-status: ${{ job.status }}
+          max-steps: '120'
+          max-cost-usd: '3'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ODMD_buildId: coffee-shop-foundation
+          ODMD_ctRoRoleArn: 'arn:aws:iam::590184031795:role/coffee-shop-foundation/coffee-shop-foundation-us-west-1590184130740-ctRoRole'
+          ODMD_reqRoleArn: 'arn:aws:iam::590184031795:role/coffee-shop-foundation/coffee-shop-foundation-us-west-1590184130740-reqRole'
 
 #
