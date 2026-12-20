@@ -80,7 +80,7 @@ jobs:
           aws-region: us-west-1
 
       - uses: ondemandenv/wflact-aiAgentDev@ondemandenv
-        if: always()
+        if: ${{ contains(github.event.inputs.message, 'request') }}
         with:
           allow-push: 'true'
           job-status: ${{ job.status }}

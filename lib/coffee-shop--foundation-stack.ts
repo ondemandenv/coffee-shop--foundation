@@ -70,8 +70,8 @@ export class CoffeeShopFoundationStack extends cdk.Stack {
             this, new Map<OdmdCrossRefProducer<CoffeeShopFoundationEnver>, any>([
                 [myEnver.configTableName, configTable.tableName],
                 [myEnver.countTableName, countingTable.tableName],
-                [myEnver.eventBusSrc, eventBus.eventBusName],
-                [myEnver.eventBusSrc.source, eventBus.eventBusName],
+                [myEnver.eventBusSrc, 'coffeeshopfoundationmissingbus'],
+                [myEnver.eventBusSrc.source, 'coffeeshopfoundationmissingbus'],
             ])
         )
 
